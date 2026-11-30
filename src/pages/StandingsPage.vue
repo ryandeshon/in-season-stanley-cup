@@ -28,16 +28,19 @@
               class="py-2"
             >
               <td class="text-left font-bold align-middle">
-                <div class="standing-identity">
+                <div class="standing-identity fire-host">
                   <router-link
                     class="standing-player"
                     :to="`/player/${standing.name}`"
-                    ><img
+                    ><span
                       v-if="arcade && characters[standing.name]"
-                      :src="characters[standing.name].portrait"
-                      alt=""
-                      class="rank-portrait"
-                    /><span>{{ standing.name }}</span></router-link
+                      class="fire-host rank-fire-frame"
+                      ><StreakFire :name="standing.name" /><img
+                        v-if="arcade && characters[standing.name]"
+                        :src="characters[standing.name].portrait"
+                        alt=""
+                        class="rank-portrait" /></span
+                    ><span>{{ standing.name }}</span></router-link
                   >
                   <img
                     v-if="standing.name === currentChampion?.name"
@@ -118,6 +121,7 @@
 </template>
 
 <script setup>
+import StreakFire from '@/components/arcade/StreakFire.vue';
 import { ref, computed, watch, onMounted } from 'vue';
 import { seasonProgress } from '@/utilities/seasonProgress';
 import { useSeasonData } from '@/composables/useSeasonData';
@@ -210,6 +214,10 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.rank-fire-frame {
+  display: inline-flex;
+  flex-shrink: 0;
+}
 .standings-table-shell {
   border-radius: var(--border-radius);
   overflow: hidden;

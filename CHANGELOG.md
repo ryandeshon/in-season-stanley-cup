@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.1.4
+
+- Wait for the matching Test preview worker before enabling the app, preventing old workers from rejecting new streak controls. Include response details in preview errors.
+
+## 3.1.3
+
+- Anchor all fire animation frames to the same pixel grid to prevent sideways jitter at fractional mobile sizes.
+
+## 3.1.2
+
+- Scale arena portraits with the available width and reserve space for VS, including winning-streak fire.
+- Give Game details equal top, left and bottom spacing.
+
+## 3.1.1
+
+- Add a silent, scalable looping fire treatment around portrait images for players with three or more consecutive Cup-game wins, shared across arena, standings and profiles.
+- Reuse existing season reads and confirmed game results without adding polling. Add streak scenarios to Test preview controls.
+
+
 ## 3.1.0
 
 ### Minor Changes

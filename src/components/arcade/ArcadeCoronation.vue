@@ -1,11 +1,16 @@
 <template>
-  <section class="stone-frame coronation" data-test="arcade-coronation">
+  <section
+    class="stone-frame coronation fire-host"
+    data-test="arcade-coronation"
+  >
     <p class="eyebrow">{{ season.replace('season', 'SEASON ') }} · COMPLETE</p>
-    <img
-      v-if="characters[player.name]"
-      :src="characters[player.name].portrait"
-      :alt="player.name"
-    />
+    <div class="fire-host coronation-portrait">
+      <StreakFire :name="player.name" /><img
+        v-if="characters[player.name]"
+        :src="characters[player.name].portrait"
+        :alt="player.name"
+      />
+    </div>
     <h2>{{ player.name }}</h2>
     <p class="eyebrow">SEASON CHAMPION</p>
     <p>The season is complete. The record stands.</p>
@@ -19,6 +24,7 @@
   </section>
 </template>
 <script setup>
+import StreakFire from '@/components/arcade/StreakFire.vue';
 import { characters } from '@/utilities/arcadeAssets';
 defineProps({
   player: { type: Object, required: true },
@@ -31,10 +37,15 @@ defineProps({
   background: #161d15;
   padding: 32px 20px;
 }
-.coronation img {
+.coronation-portrait {
   width: 240px;
   max-width: 80%;
   margin: 12px auto 28px;
+}
+.coronation-portrait > img {
+  width: 240px;
+  max-width: 100%;
+  margin: 0;
   border: 3px solid #bfa05a;
 }
 .coronation h2 {

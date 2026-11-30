@@ -90,7 +90,7 @@
       <div
         v-for="side in sides"
         :key="side.key"
-        class="fighter"
+        class="fighter fire-host"
         :class="[
           side.key,
           stance(side),
@@ -122,39 +122,42 @@
             >{{ side.player.name }}</router-link
           ><strong v-else>Unknown owner</strong>
         </div>
-        <button
-          class="portrait-button v-card"
-          :disabled="final"
-          :aria-label="`Preview matchups if ${side.team?.abbrev || 'this team'} wins`"
-          :aria-pressed="selected === side.key"
-          @click="selectFighter(side)"
-        >
-          <ExpressivePortrait
-            v-if="!broken[side.player?.name] && art(side.player)"
-            :name="side.player?.name"
-            :emotion="portraitEmotion(side)"
-            :flipped="shouldFlip(side)"
-            @unavailable="broken[side.player?.name] = true"
-          />
-          <div v-else class="portrait-fallback">
-            {{ side.player?.name || 'UNKNOWN'
-            }}<span>Fighter portrait unavailable</span>
-          </div>
-          <span class="body-impact" aria-hidden="true"
-            ><i></i><i></i><i></i
-          ></span>
-          <span
-            v-if="
-              result &&
-              !mirror &&
-              fatalityVisible &&
-              side.team?.abbrev === result.loser.abbrev
-            "
-            class="fatality-plaque"
-            data-test="fatality-overlay"
-            >FATALITY</span
+        <div class="fire-host fighter-portrait-frame">
+          <StreakFire :name="side.player?.name" />
+          <button
+            class="portrait-button v-card"
+            :disabled="final"
+            :aria-label="`Preview matchups if ${side.team?.abbrev || 'this team'} wins`"
+            :aria-pressed="selected === side.key"
+            @click="selectFighter(side)"
           >
-        </button>
+            <ExpressivePortrait
+              v-if="!broken[side.player?.name] && art(side.player)"
+              :name="side.player?.name"
+              :emotion="portraitEmotion(side)"
+              :flipped="shouldFlip(side)"
+              @unavailable="broken[side.player?.name] = true"
+            />
+            <div v-else class="portrait-fallback">
+              {{ side.player?.name || 'UNKNOWN'
+              }}<span>Fighter portrait unavailable</span>
+            </div>
+            <span class="body-impact" aria-hidden="true"
+              ><i></i><i></i><i></i
+            ></span>
+            <span
+              v-if="
+                result &&
+                !mirror &&
+                fatalityVisible &&
+                side.team?.abbrev === result.loser.abbrev
+              "
+              class="fatality-plaque"
+              data-test="fatality-overlay"
+              >FATALITY</span
+            >
+          </button>
+        </div>
         <div class="fighter-foot">
           <TeamLogo
             logo-mode="dark"
@@ -213,6 +216,8 @@
   </section>
 </template>
 <script setup>
+import StreakFire from '@/components/arcade/StreakFire.vue';
+import { rememberStreakFinal } from '@/utilities/playerStreak';
 import { arenaForOwner } from '@/utilities/arcadeArenas';
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import SoundToggle from './SoundToggle.vue';
@@ -251,6 +256,13 @@ const emit = defineEmits(['select']);
 const live = computed(() => ['LIVE', 'CRIT'].includes(props.game.gameState));
 const final = computed(() => ['FINAL', 'OFF'].includes(props.game.gameState));
 const result = computed(() => getPresentationResult(props.game));
+watch(
+  () => [props.season, props.game?.id, result.value?.winner?.abbrev],
+  ([season, id, winner]) => {
+    if (winner) rememberStreakFinal(season, id, winner);
+  },
+  { immediate: true }
+);
 const mirror = computed(
   () =>
     Boolean(props.leftPlayer?.name) &&

@@ -310,8 +310,8 @@
 .fighters {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(48px, 12%, 120px);
   padding: 24px 32px 20px;
   isolation: isolate;
   overflow: hidden;
@@ -323,10 +323,14 @@
 .fighter {
   min-width: 0;
   width: 100%;
-  max-width: 250px;
   justify-self: center;
   position: relative;
   z-index: 1;
+}
+.fighter-portrait-frame {
+  width: 75%;
+  max-width: 250px;
+  margin-inline: auto;
 }
 .fighter-label {
   text-align: center;
@@ -424,7 +428,7 @@
   gap: 12px;
   flex-wrap: wrap;
   background: #111710;
-  padding: 16px 20px 4px;
+  padding: 20px;
 }
 .arena-controls .quiet-control:first-of-type {
   margin-left: auto;
@@ -818,7 +822,7 @@
     letter-spacing: 1px;
   }
   .fighters {
-    gap: 10%;
+    gap: 48px;
     padding: 18px 10px;
   }
   .fighter-label a,
@@ -839,7 +843,7 @@
   }
   .arena-controls {
     gap: 8px;
-    padding: 12px 10px 0;
+    padding: 10px;
   }
   .arcade-button {
     font-size: 12px;

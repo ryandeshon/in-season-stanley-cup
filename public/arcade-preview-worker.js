@@ -1,4 +1,5 @@
 /* Test-only, browser-local fixture API. No database, production proxy or write fallback. */
+importScripts('/arcade-preview-scenarios.js');
 const PREFIX = '/__arcade-preview';
 let state;
 let loading;
@@ -59,7 +60,9 @@ async function respond(request, url) {
     if (request.method === 'POST' && path === '/preview') {
       const command = await request.json();
       const game = data.gameInfoResponse;
-      if (command.action === 'goal-home') game.homeTeam.score++;
+      if (command.action === 'scenario')
+        self.applyPreviewScenario(data, await pristine(), command.scenario);
+      else if (command.action === 'goal-home') game.homeTeam.score++;
       else if (command.action === 'goal-away') game.awayTeam.score++;
       else if (command.action === 'live') {
         game.gameState = 'LIVE';
@@ -76,7 +79,34 @@ async function respond(request, url) {
         game.gameOutcome = { lastPeriodType: 'REG' };
       } else if (command.action === 'reset')
         state = structuredClone(await pristine());
-      else if (command.action === 'owners') {
+      else if (command.action === 'streak') {
+        const count = Number(command.count);
+        if (![0, 2, 3, 5].includes(count)) throw Error('Invalid streak');
+        data.gameRecordsResponse = Array.from(
+          { length: count },
+          (_, index) => ({
+            id: Number(game.id) - count + index,
+            wTeam: game.homeTeam.abbrev,
+            lTeam: game.awayTeam.abbrev,
+            wScore: 3,
+            lScore: 1,
+            savedAt: new Date(
+              Date.now() - (count - index) * 86400000
+            ).toISOString(),
+          })
+        );
+        data.championHistoryResponse = {
+          seasonId: 'season3',
+          history: data.gameRecordsResponse.map((record) => ({
+            gameId: record.id,
+            winnerTeam: record.wTeam,
+            loserTeam: record.lTeam,
+            winnerScore: record.wScore,
+            loserScore: record.lScore,
+            recordedAt: record.savedAt,
+          })),
+        };
+      } else if (command.action === 'owners') {
         if (
           !['Ryan', 'Cooper', 'Boz', 'Terry'].includes(command.left) ||
           !['Ryan', 'Cooper', 'Boz', 'Terry'].includes(command.right)
@@ -97,6 +127,8 @@ async function respond(request, url) {
     }
     if (request.method !== 'GET')
       return json({ error: 'Preview is read only' }, 405);
+    if (path === '/preview')
+      return json({ scenario: data.previewScenario || 'live' });
     if (path === '/api/seasons') return json(catalog);
     if (path === '/api/champion') return json(data.championResponse);
     if (path === '/api/gameid') return json(data.gameIdResponse);

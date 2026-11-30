@@ -1,3 +1,9 @@
+import { testDraftEnabled } from '@/utilities/previewConfig';
+import {
+  draftSocketOnly,
+  draftEventCount,
+  draftLastEventAt,
+} from '@/utilities/draftTestState';
 import { ref, watch, toValue, onMounted, onBeforeUnmount } from 'vue';
 import {
   initSocket,
@@ -46,6 +52,10 @@ export function useDraftRealtime({
   const stopMessageWatch = watch(lastMessage, (data) => {
     if (active() && data?.type === 'draftUpdate') {
       lastSyncAt = Date.now();
+      if (testDraftEnabled) {
+        draftEventCount.value++;
+        draftLastEventAt.value = new Date().toLocaleTimeString();
+      }
       onDraftUpdate?.(data.payload, data);
     }
   });
@@ -77,6 +87,7 @@ export function useDraftRealtime({
         // Picks broadcast from the sending browser after the HTTP write.
         // A connected socket alone cannot prove that a broadcast was delivered.
         if (
+          (!testDraftEnabled || !draftSocketOnly.value) &&
           active() &&
           !toValue(complete) &&
           (!isConnected.value || Date.now() - lastSyncAt >= 120000)
