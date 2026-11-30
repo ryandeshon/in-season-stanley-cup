@@ -8,7 +8,6 @@
     :ripple="clickable"
     @click="clickable && $emit('card-click')"
   >
-    <StreakFire :name="props.player?.name" />
     <v-card-text
       class="flex flex-col justify-center items-center"
       :class="showTeamLogo ? 'mb-6' : 'pb-0'"
@@ -26,7 +25,8 @@
         <div>Score: {{ props.team?.score }}</div>
         <div v-if="props.team?.sog > 0">SOG: {{ props.team?.sog }}</div>
       </div>
-      <div class="avatar">
+      <div class="avatar fire-host">
+        <StreakFire :name="props.player?.name" />
         <img
           :src="resolvedImageSrc"
           :class="{

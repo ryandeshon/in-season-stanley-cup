@@ -106,24 +106,24 @@
             : 'challenger-select-card'
         "
       >
+        <div class="fighter-label">
+          <span>{{
+            result
+              ? side.team?.abbrev === result.winner.abbrev
+                ? 'WINNER'
+                : 'DEFEATED'
+              : side.key === 'left'
+                ? 'CUP HOLDER'
+                : 'CHALLENGER'
+          }}</span
+          ><router-link
+            v-if="side.player?.name"
+            :to="`/player/${side.player.name}`"
+            >{{ side.player.name }}</router-link
+          ><strong v-else>Unknown owner</strong>
+        </div>
         <div class="fire-host fighter-portrait-frame">
           <StreakFire :name="side.player?.name" />
-          <div class="fighter-label">
-            <span>{{
-              result
-                ? side.team?.abbrev === result.winner.abbrev
-                  ? 'WINNER'
-                  : 'DEFEATED'
-                : side.key === 'left'
-                  ? 'CUP HOLDER'
-                  : 'CHALLENGER'
-            }}</span
-            ><router-link
-              v-if="side.player?.name"
-              :to="`/player/${side.player.name}`"
-              >{{ side.player.name }}</router-link
-            ><strong v-else>Unknown owner</strong>
-          </div>
           <button
             class="portrait-button v-card"
             :disabled="final"

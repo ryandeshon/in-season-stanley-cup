@@ -8,9 +8,9 @@
       :aria-describedby="`dossier-details-${player.name}`"
       @click="index = (index + 1) % emotions.length"
     >
-      <StreakFire :name="player.name" />
       <span class="dossier-portrait-column">
-        <span class="dossier-portrait">
+        <span class="dossier-portrait fire-host">
+          <StreakFire :name="player.name" />
           <ExpressivePortrait :name="player.name" :emotion="emotion" />
         </span>
         <span class="dossier-expression" aria-live="polite"
@@ -129,7 +129,7 @@ watch(
   display: block;
   aspect-ratio: 1;
   border: 3px solid var(--character-color, #ccbb79);
-  overflow: hidden;
+  overflow: visible;
 }
 .dossier-expression {
   display: block;
