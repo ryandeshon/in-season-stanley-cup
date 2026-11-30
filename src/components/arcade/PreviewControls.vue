@@ -96,7 +96,12 @@ async function send(action, extra = {}) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action, ...extra }),
     });
-    if (!response.ok) throw Error('Preview update failed');
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({}));
+      throw Error(
+        `Preview update failed (${response.status}): ${detail.error || 'Please reload and try again.'}`
+      );
+    }
     error.value = '';
     if (action === 'reset' || action === 'scenario')
       sessionStorage.removeItem('arcade-finished-games');
