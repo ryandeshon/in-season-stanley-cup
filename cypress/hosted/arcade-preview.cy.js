@@ -11,6 +11,19 @@ function resetPreview() {
   cy.contains('DESIGN PREVIEW · SAMPLE DATA').should('be.visible');
 }
 
+function selectPreview(index, value) {
+  cy.document().then((previousDocument) => {
+    cy.get('.preview-controls select').eq(index).select(value);
+    cy.document().should((currentDocument) => {
+      expect(
+        currentDocument === previousDocument,
+        'new document after selection'
+      ).to.equal(false);
+    });
+  });
+  cy.get('.preview-controls select').eq(index).should('have.value', value);
+}
+
 describe('Hosted arcade preview isolation', () => {
   it('runs the production build with browser fixtures, reloads owner choices and rejects real writes', () => {
     cy.intercept('https://fonts.cdnfonts.com/**', {
@@ -54,16 +67,16 @@ describe('Hosted arcade preview isolation', () => {
     cy.get('.hud-score strong').should('contain', '2').and('contain', '1');
     cy.contains('button', 'BOS goal').click();
     cy.get('.hud-score strong').should('contain', '3');
-    cy.get('.preview-controls select').first().select('Boz');
+    selectPreview(0, 'Boz');
     cy.get('.fighter.left').should('contain', 'Boz');
     cy.get('.preview-controls select').first().should('have.value', 'Boz');
-    cy.get('.preview-controls select').eq(1).select('Terry');
+    selectPreview(1, 'Terry');
     cy.get('.fighter.left').should('contain', 'Boz');
     cy.get('.fighter.right').should('contain', 'Terry');
-    cy.contains('label', 'Left player streak').find('select').select('2');
+    selectPreview(2, '2');
     cy.get('.fighter.left').should('contain', 'Boz');
     cy.get('[data-test="streak-fire"]').should('not.exist');
-    cy.contains('label', 'Left player streak').find('select').select('3');
+    selectPreview(2, '3');
     cy.get('.fighter.left [data-test="streak-fire"]').should(
       'have.attr',
       'data-player',
