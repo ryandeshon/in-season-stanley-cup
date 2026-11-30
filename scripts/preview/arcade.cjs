@@ -81,6 +81,17 @@ const server = http.createServer(async (req, res) => {
             ).toISOString(),
           })
         );
+        state.championHistoryResponse = {
+          seasonId: 'season3',
+          history: state.gameRecordsResponse.map((record) => ({
+            gameId: record.id,
+            winnerTeam: record.wTeam,
+            loserTeam: record.lTeam,
+            winnerScore: record.wScore,
+            loserScore: record.lScore,
+            recordedAt: record.savedAt,
+          })),
+        };
       } else if (command.action === 'owners') {
         const names = ['Ryan', 'Cooper', 'Boz', 'Terry'];
         if (!names.includes(command.left) || !names.includes(command.right))

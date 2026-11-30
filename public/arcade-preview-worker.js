@@ -95,6 +95,17 @@ async function respond(request, url) {
             ).toISOString(),
           })
         );
+        data.championHistoryResponse = {
+          seasonId: 'season3',
+          history: data.gameRecordsResponse.map((record) => ({
+            gameId: record.id,
+            winnerTeam: record.wTeam,
+            loserTeam: record.lTeam,
+            winnerScore: record.wScore,
+            loserScore: record.lScore,
+            recordedAt: record.savedAt,
+          })),
+        };
       } else if (command.action === 'owners') {
         if (
           !['Ryan', 'Cooper', 'Boz', 'Terry'].includes(command.left) ||
