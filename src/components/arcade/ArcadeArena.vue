@@ -106,56 +106,58 @@
             : 'challenger-select-card'
         "
       >
-        <StreakFire :name="side.player?.name" />
-        <div class="fighter-label">
-          <span>{{
-            result
-              ? side.team?.abbrev === result.winner.abbrev
-                ? 'WINNER'
-                : 'DEFEATED'
-              : side.key === 'left'
-                ? 'CUP HOLDER'
-                : 'CHALLENGER'
-          }}</span
-          ><router-link
-            v-if="side.player?.name"
-            :to="`/player/${side.player.name}`"
-            >{{ side.player.name }}</router-link
-          ><strong v-else>Unknown owner</strong>
-        </div>
-        <button
-          class="portrait-button v-card"
-          :disabled="final"
-          :aria-label="`Preview matchups if ${side.team?.abbrev || 'this team'} wins`"
-          :aria-pressed="selected === side.key"
-          @click="selectFighter(side)"
-        >
-          <ExpressivePortrait
-            v-if="!broken[side.player?.name] && art(side.player)"
-            :name="side.player?.name"
-            :emotion="portraitEmotion(side)"
-            :flipped="shouldFlip(side)"
-            @unavailable="broken[side.player?.name] = true"
-          />
-          <div v-else class="portrait-fallback">
-            {{ side.player?.name || 'UNKNOWN'
-            }}<span>Fighter portrait unavailable</span>
+        <div class="fire-host fighter-portrait-frame">
+          <StreakFire :name="side.player?.name" />
+          <div class="fighter-label">
+            <span>{{
+              result
+                ? side.team?.abbrev === result.winner.abbrev
+                  ? 'WINNER'
+                  : 'DEFEATED'
+                : side.key === 'left'
+                  ? 'CUP HOLDER'
+                  : 'CHALLENGER'
+            }}</span
+            ><router-link
+              v-if="side.player?.name"
+              :to="`/player/${side.player.name}`"
+              >{{ side.player.name }}</router-link
+            ><strong v-else>Unknown owner</strong>
           </div>
-          <span class="body-impact" aria-hidden="true"
-            ><i></i><i></i><i></i
-          ></span>
-          <span
-            v-if="
-              result &&
-              !mirror &&
-              fatalityVisible &&
-              side.team?.abbrev === result.loser.abbrev
-            "
-            class="fatality-plaque"
-            data-test="fatality-overlay"
-            >FATALITY</span
+          <button
+            class="portrait-button v-card"
+            :disabled="final"
+            :aria-label="`Preview matchups if ${side.team?.abbrev || 'this team'} wins`"
+            :aria-pressed="selected === side.key"
+            @click="selectFighter(side)"
           >
-        </button>
+            <ExpressivePortrait
+              v-if="!broken[side.player?.name] && art(side.player)"
+              :name="side.player?.name"
+              :emotion="portraitEmotion(side)"
+              :flipped="shouldFlip(side)"
+              @unavailable="broken[side.player?.name] = true"
+            />
+            <div v-else class="portrait-fallback">
+              {{ side.player?.name || 'UNKNOWN'
+              }}<span>Fighter portrait unavailable</span>
+            </div>
+            <span class="body-impact" aria-hidden="true"
+              ><i></i><i></i><i></i
+            ></span>
+            <span
+              v-if="
+                result &&
+                !mirror &&
+                fatalityVisible &&
+                side.team?.abbrev === result.loser.abbrev
+              "
+              class="fatality-plaque"
+              data-test="fatality-overlay"
+              >FATALITY</span
+            >
+          </button>
+        </div>
         <div class="fighter-foot">
           <TeamLogo
             logo-mode="dark"
