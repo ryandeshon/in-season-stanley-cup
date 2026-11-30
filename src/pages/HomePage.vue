@@ -6,10 +6,10 @@
     <h1
       v-if="!arcade"
       class="text-4xl font-bold mb-4"
-      :class="{ 'text-center': isSeasonOver }"
+      :class="{ 'text-center': showSeasonWinner }"
       data-test="home-title"
     >
-      In Season Cup <span v-if="isSeasonOver">Champion</span>
+      In Season Cup <span v-if="showSeasonWinner">Champion</span>
     </h1>
     <v-alert
       v-if="homeErrorMessage"
@@ -45,10 +45,37 @@
         <v-btn to="/story" variant="outlined" class="ma-2"
           >Watch the prologue</v-btn
         >
-        <p class="mt-4">Past seasons remain available in the season menu.</p>
+        <p class="mt-4 compact-mobile-table">
+          Past seasons remain available in the season menu.
+        </p>
       </section>
-      <SeasonChampion v-else-if="isSeasonOver" />
-      <p v-if="isSeasonOver && !arcade" class="text-center my-6">
+      <template v-else-if="isSeasonOver">
+        <div
+          class="text-center mb-4 season-winner-controls"
+          :class="{ 'winner-open': showSeasonWinner }"
+        >
+          <v-btn
+            data-test="season-winner-toggle"
+            :prepend-icon="showSeasonWinner ? 'mdi-arrow-left' : 'mdi-trophy'"
+            color="primary"
+            :variant="showSeasonWinner ? 'flat' : 'outlined'"
+            @click="toggleSeasonWinner"
+            >{{
+              showSeasonWinner ? 'Back to matchup' : 'View season winner'
+            }}</v-btn
+          >
+        </div>
+        <SeasonChampion v-if="showSeasonWinner" />
+        <ArchivedMatchup
+          v-else
+          :records="gameRecords"
+          :players="playersList"
+          :season-label="seasonStore.seasonDisplayName"
+          :loading="seasonDataLoading"
+          :error="seasonDataError"
+        />
+      </template>
+      <p v-if="showSeasonWinner && !arcade" class="text-center my-6">
         <router-link to="/story"
           >Enter the Black Rink · Watch the Season 3 prologue ↗</router-link
         >
@@ -194,7 +221,7 @@
             </div>
             <div v-else class="text-center">
               <h3 class="text-xl font-bold">Game Information</h3>
-              <p>{{ localStartTime }}</p>
+              <GameCountdown :start-time-u-t-c="todaysGame.startTimeUTC" />
             </div>
             <div v-if="isMirrorMatch" class="text-center">
               <h2 class="text-xl font-bold mb-2">Mirror Match</h2>
@@ -303,7 +330,7 @@
               </div>
             </template>
             <template v-else-if="conditionalMatchups.length">
-              <v-table class="mt-4">
+              <v-table class="mt-4 compact-mobile-table">
                 <thead>
                   <tr>
                     <th class="text-center"><strong>Date</strong></th>
@@ -386,6 +413,17 @@
           data-test="whats-next-panel"
         >
           <h2 class="text-xl font-bold">What's Next</h2>
+          <GameCountdown
+            v-if="
+              !isGameToday &&
+              !isGameOver &&
+              !potentialLoading &&
+              !possibleMatchupsError &&
+              possibleMatchUps.length
+            "
+            class="my-3"
+            :start-time-u-t-c="possibleMatchUps[0].startTimeUTC"
+          />
           <p class="text-sm mb-2">Possible Upcoming Match-ups</p>
           <template v-if="potentialLoading">
             <div
@@ -405,7 +443,10 @@
           >
             {{ possibleMatchupsError }}
           </p>
-          <v-table v-else-if="possibleMatchUps.length" class="mt-4">
+          <v-table
+            v-else-if="possibleMatchUps.length"
+            class="mt-4 compact-mobile-table"
+          >
             <thead>
               <tr>
                 <th class="text-center"><strong>Date</strong></th>
@@ -480,22 +521,33 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useCurrentSeasonData } from '@/composables/useCurrentSeasonData';
 import { useCupGameState } from '@/composables/useCupGameState';
 import { useLiveGameFeed } from '@/composables/useLiveGameFeed';
 import { useUpcomingMatchups } from '@/composables/useUpcomingMatchups';
 import { useChampionTimeline } from '@/composables/useChampionTimeline';
 import { useSeasonStore } from '@/store/seasonStore';
-import { previewEnabled, hostedPreview } from '@/utilities/previewConfig';
+import { previewEnabled } from '@/utilities/previewConfig';
 import ArcadeArena from '@/components/arcade/ArcadeArena.vue';
+import GameCountdown from '@/components/GameCountdown.vue';
 import PlayerCard from '@/components/PlayerCard.vue';
 import TeamLogo from '@/components/TeamLogo.vue';
 import ChampionTimeline from '@/components/ChampionTimeline.vue';
 import SeasonChampion from '@/pages/SeasonChampion.vue';
+import ArchivedMatchup from '@/components/ArchivedMatchup.vue';
 
-const { players: allPlayersData, error: seasonDataError } =
-  useCurrentSeasonData();
+const {
+  players: allPlayersData,
+  gameRecords,
+  loading: seasonDataLoading,
+  error: seasonDataError,
+} = useCurrentSeasonData();
+const showSeasonWinner = ref(false);
+function toggleSeasonWinner() {
+  showSeasonWinner.value = !showSeasonWinner.value;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
 const seasonStore = useSeasonStore();
 const arcade = computed(() => seasonStore.currentSeason === 'season3');
 
@@ -623,6 +675,8 @@ const {
 });
 
 const liveGameFeed = useLiveGameFeed({
+  homeError,
+  gameStartTime: computed(() => todaysGame.value?.startTimeUTC),
   cupGameId,
   selectedGameId,
   isGameToday,
@@ -640,13 +694,7 @@ const {
   setupVisibilityRefresh,
 } = liveGameFeed;
 
-const arenaSuspended = computed(
-  () =>
-    Boolean(homeError.value) ||
-    (!hostedPreview &&
-      Boolean(process.env.VUE_APP_WEB_SOCKET_URL) &&
-      liveGameFeed.isDisconnected.value)
-);
+const arenaSuspended = computed(() => Boolean(homeError.value));
 
 setLifecycleHandlers({
   onChampionNotPlaying: ({ currentChampionAbbrev, gameData }) => {
@@ -686,36 +734,35 @@ const homeErrorMessage = computed(() => {
 
 const preview = previewEnabled;
 const previewRefresh = () => getGameInfo(cupGameId.value);
+let homeDisposed = false;
 onBeforeUnmount(() => {
+  homeDisposed = true;
   if (preview)
     window.removeEventListener('arcade-preview-refresh', previewRefresh);
 });
 onMounted(async () => {
   if (preview)
     window.addEventListener('arcade-preview-refresh', previewRefresh);
-  await refreshSeasonMeta();
+  // Resolve season status and the matchup together; history is secondary.
+  await Promise.all([refreshSeasonMeta(), refreshChampionAndGameState()]);
+  if (homeDisposed) return;
 
   if (isSeasonOver.value) {
     loading.value = false;
     return;
   }
 
-  await loadChampionHistory();
-
-  try {
-    await refreshChampionAndGameState();
-  } catch (error) {
-    console.error('Error fetching getCurrentChampion or getGameId:', error);
-  }
+  loadChampionHistory();
   startChampionRefresh();
   setupVisibilityRefresh();
 
   isGameToday.value = gameID.value !== null;
   if (isGameToday.value) {
     await getGameInfo(cupGameId.value);
-    await loadMatchupOptions();
+    if (homeDisposed) return;
     initLiveFeed();
     startPolling();
+    loadMatchupOptions();
   } else {
     matchupOptions.value = [];
     playerChampion.value = findPlayerByTeam(currentChampion.value) || {};
@@ -725,4 +772,12 @@ onMounted(async () => {
 });
 </script>
 
-<style></style>
+<style scoped>
+.season-winner-controls.winner-open {
+  position: fixed;
+  top: calc(var(--v-layout-top, 64px) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+}
+</style>

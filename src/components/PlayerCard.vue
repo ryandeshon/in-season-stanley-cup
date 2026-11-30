@@ -1,6 +1,6 @@
 <template>
   <v-card
-    class="sm:min-w-52 border-spacing-2 border-2 border-black rounded-lg"
+    class="fire-host streak-player-card sm:min-w-52 border-spacing-2 border-2 border-black rounded-lg"
     :class="{
       'border-white': isDarkOrLight === 'dark',
       'border-black': isDarkOrLight === 'light',
@@ -25,7 +25,8 @@
         <div>Score: {{ props.team?.score }}</div>
         <div v-if="props.team?.sog > 0">SOG: {{ props.team?.sog }}</div>
       </div>
-      <div class="avatar">
+      <div class="avatar fire-host">
+        <StreakFire :name="props.player?.name" />
         <img
           :src="resolvedImageSrc"
           :class="{
@@ -49,6 +50,7 @@
 </template>
 
 <script setup>
+import StreakFire from '@/components/arcade/StreakFire.vue';
 import { computed, ref, watch } from 'vue';
 import { useTheme } from '@/composables/useTheme';
 import { characters, isArcadeSeason } from '@/utilities/arcadeAssets';
@@ -234,6 +236,9 @@ function handleImageError() {
 </script>
 
 <style scoped>
+.streak-player-card {
+  overflow: visible;
+}
 .avatar {
   @apply relative flex flex-col justify-center items-center text-center my-auto w-28 sm:w-52;
 }

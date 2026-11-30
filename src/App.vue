@@ -37,7 +37,7 @@
 </template>
 
 <script setup>
-import { defineAsyncComponent, watch, computed, onMounted } from 'vue';
+import { defineAsyncComponent, watch, computed, onMounted, provide } from 'vue';
 import { useTheme } from '@/composables/useTheme';
 import { useTheme as useVuetifyTheme } from 'vuetify';
 import { useSeasonStore } from '@/store/seasonStore';
@@ -56,6 +56,10 @@ const changelogUrl =
   'https://github.com/ryandeshon/in-season-stanley-cup/blob/main/CHANGELOG.md';
 const { isDarkTheme } = useTheme();
 const seasonStore = useSeasonStore();
+provide(
+  'streakSeason',
+  computed(() => seasonStore.selectedSeason)
+);
 const theme = useVuetifyTheme();
 
 // Initialize season store early

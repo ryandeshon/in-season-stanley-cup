@@ -65,7 +65,34 @@ const server = http.createServer(async (req, res) => {
       } else if (command.action === 'intermission')
         game.clock.inIntermission = !game.clock.inIntermission;
       else if (command.action === 'reset') state = structuredClone(fixture);
-      else if (command.action === 'owners') {
+      else if (command.action === 'streak') {
+        const count = Number(command.count);
+        if (![0, 2, 3, 5].includes(count)) throw Error('Invalid streak');
+        state.gameRecordsResponse = Array.from(
+          { length: count },
+          (_, index) => ({
+            id: Number(game.id) - count + index,
+            wTeam: game.homeTeam.abbrev,
+            lTeam: game.awayTeam.abbrev,
+            wScore: 3,
+            lScore: 1,
+            savedAt: new Date(
+              Date.now() - (count - index) * 86400000
+            ).toISOString(),
+          })
+        );
+        state.championHistoryResponse = {
+          seasonId: 'season3',
+          history: state.gameRecordsResponse.map((record) => ({
+            gameId: record.id,
+            winnerTeam: record.wTeam,
+            loserTeam: record.lTeam,
+            winnerScore: record.wScore,
+            loserScore: record.lScore,
+            recordedAt: record.savedAt,
+          })),
+        };
+      } else if (command.action === 'owners') {
         const names = ['Ryan', 'Cooper', 'Boz', 'Terry'];
         if (!names.includes(command.left) || !names.includes(command.right))
           throw Error('Invalid owner');

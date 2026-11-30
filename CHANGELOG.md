@@ -1,5 +1,79 @@
 # Changelog
 
+## 3.1.1
+
+- Add a silent, scalable looping fire treatment around portrait images for players with three or more consecutive Cup-game wins, shared across arena, standings and profiles.
+- Reuse existing season reads and confirmed game results without adding polling. Add streak scenarios to Test preview controls.
+
+
+## 3.1.0
+
+### Minor Changes
+
+- Stop completed-draft polling and hidden-tab refreshes; use WebSocket updates with a 30-second disconnected draft fallback.
+- Reduce off-day refreshes to every 15 minutes, throttle tab-return refreshes, and avoid duplicate boxscore polling between minute-by-minute broadcasts. Revalidate forced reads without timestamp URLs.
+- Compress the five arena backgrounds to versioned WebP assets, reducing their combined size by 88%, with immutable browser caching.
+- Make optional game-result invalidations idempotent. Disable the production checker's invalidation configuration because the API distribution's cache policy is already CachingDisabled.
+
+## 3.0.7
+
+### Patch Changes
+
+- Fetch season status and the matchup in parallel, share simultaneous game-record reads, and keep champion history and upcoming options off the game loading path.
+- Load secondary pages on demand and include only the Vuetify components used by the app.
+- Replace the HTTP API’s legacy AWS SDK with the runtime SDK and initialize it before handling requests.
+
+## 3.0.6
+
+### Patch Changes
+
+- Restore minute-by-minute WebSocket broadcasts using the active season and cup game, with stale connection cleanup. Keep polling as a fallback.
+- Show a themed startup screen before JavaScript and season data finish loading; correct saved-app background and theme colors.
+
+## 3.0.5
+
+### Patch Changes
+
+- Enlarge mobile matchup header logos and add live faceoff countdowns before games and on champion off days.
+- Display game timestamps consistently in the viewer’s local timezone.
+
+## 3.0.4
+
+### Patch Changes
+
+- Stack standings portraits, names, and champion badges consistently on mobile; reduce mobile standings and upcoming-game table headings.
+- End overnight postgame displays at noon Eastern and refresh open pages at the cutoff. Preserve the evening midnight/two-hour window.
+- Tighten mobile Game Details spacing, logos, headings, and roster rows.
+
+## 3.0.3
+
+### Patch Changes
+
+- Keep the final cup matchup visible until midnight Eastern or two hours after the result is committed, whichever is later, including after reloading.
+- Restore attack effects and sounds for normal live-feed intervals and polling fallback. Make the sound icon reflect whether browser audio is ready and allow one click to enable it.
+- Display INT and the countdown during intermission without a period number. Title-defense totals continue to update when the checker commits the final result.
+
+## 3.0.2
+
+### Patch Changes
+
+- Open archived season homepages on the last recorded cup matchup using their original theme and portraits. Make the season winner celebration optional with a return-to-matchup button, preserving its original audio.
+
+## 3.0.1
+
+### Patch Changes
+
+- 60ccfdb: Add Mortal Kombat audio cues, sequenced finishers and a persistent Fatality overlay, simplify arena controls, and center Game Details headings.
+- df67a58: Use the prologue green for the selected draft player and current picker.
+- 16024cd: Use the dedicated hurt-final sound for the losing fighter during fatalities.
+- 9f8aa56: Replace random draft order with the locked Season 2 standings order, enforced by the server and retained after reset.
+- 4079121: Use supplied Mortal Kombat display fonts, share the prologue's green selection styling with the game, and keep the app footer at 50px.
+- 64e46bd: Update the Season 3 header wordmark using the supplied Mortal Kombat font.
+- 5206fac: Hide the Champion Timeline during preseason before the draft.
+- 09b800a: Sort the season menu numerically and move existing browser selections to Season 3 once on rollover, while preserving later explicit archive selections.
+- f9815f0: Use verified season calendar dates for standings progress, including before the opening game, and allow activation before playoff dates are announced.
+- Remove Draft from navigation, place Story below About with a book icon, and shorten the prologue to three 10-second scenes.
+
 ## 3.0.0
 
 ### Major Changes

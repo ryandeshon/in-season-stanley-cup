@@ -57,9 +57,35 @@ describe('Hosted arcade preview isolation', () => {
     cy.get('.preview-controls select').first().select('Boz');
     cy.get('.fighter.left').should('contain', 'Boz');
     cy.get('.preview-controls select').first().should('have.value', 'Boz');
-    cy.get('.preview-controls select').last().select('Terry');
+    cy.get('.preview-controls select').eq(1).select('Terry');
     cy.get('.fighter.left').should('contain', 'Boz');
     cy.get('.fighter.right').should('contain', 'Terry');
+    cy.contains('label', 'Left player streak').find('select').select('2');
+    cy.get('.fighter.left').should('contain', 'Boz');
+    cy.get('[data-test="streak-fire"]').should('not.exist');
+    cy.contains('label', 'Left player streak').find('select').select('3');
+    cy.get('.fighter.left [data-test="streak-fire"]').should(
+      'have.attr',
+      'data-player',
+      'Boz'
+    );
+    cy.get('.fighter.right [data-test="streak-fire"]').should('not.exist');
+    cy.viewport(390, 844);
+    cy.get('.fighter.left [data-test="streak-fire"]').should('be.visible');
+    cy.visit('/standings');
+    cy.get('.standing-identity [data-test="streak-fire"]').should(
+      'have.attr',
+      'data-player',
+      'Boz'
+    );
+    cy.visit('/player/Boz');
+    cy.get('.dossier-card [data-test="streak-fire"]').should(
+      'have.attr',
+      'data-player',
+      'Boz'
+    );
+    cy.visit('/');
+    cy.viewport(1280, 900);
     cy.contains('button', 'Shutout final').click();
     // Flawless follows Finish Him, the finishing attack, and Fatality.
     cy.get('[data-test="fatality-overlay"]', { timeout: 10000 }).should(
