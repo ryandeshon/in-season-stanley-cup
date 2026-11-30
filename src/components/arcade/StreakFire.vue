@@ -98,20 +98,10 @@ const onFire = computed(
   flex-shrink: 0;
   width: 14%;
   height: 100%;
-  clip-path: polygon(
-    3% 100%,
-    0 68%,
-    22% 78%,
-    14% 39%,
-    39% 58%,
-    55% 0,
-    71% 43%,
-    89% 23%,
-    84% 69%,
-    100% 58%,
-    96% 100%
-  );
-  border-radius: 45% 25% 30% 25%;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100'%3E%3Cpath d='M30 100C-4 100-6 68 13 44C10 62 22 65 23 48C24 28 43 20 37 0C65 24 45 45 48 60C52 67 58 56 56 46C70 80 56 100 30 100Z'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100'%3E%3Cpath d='M30 100C-4 100-6 68 13 44C10 62 22 65 23 48C24 28 43 20 37 0C65 24 45 45 48 60C52 67 58 56 56 46C70 80 56 100 30 100Z'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
   background: linear-gradient(
     0deg,
     #fff6b2 0%,
@@ -128,7 +118,7 @@ const onFire = computed(
   animation-duration: 1.25s;
 }
 .fire-edge i:nth-child(2n) {
-  border-radius: 12% 65% 45% 55%;
+  animation-direction: alternate-reverse;
 }
 .fire-left i,
 .fire-right i {
