@@ -68,7 +68,12 @@
         >
       </section>
       <v-text-field
-        v-if="playerName && seasonStore.storageVersion === 'v2' && !isDraftOver"
+        v-if="
+          !testDraftEnabled &&
+          playerName &&
+          seasonStore.storageVersion === 'v2' &&
+          !isDraftOver
+        "
         v-model="draftToken"
         type="password"
         label="Your draft access code"
@@ -243,6 +248,7 @@
 <script setup>
 import '@/assets/draft.css';
 import { useDraftPickSound } from '@/composables/useDraftPickSound';
+import { testDraftEnabled } from '@/utilities/previewConfig';
 import { useDraftCountdown } from '@/composables/useDraftCountdown';
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
