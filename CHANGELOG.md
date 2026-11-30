@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.1.2
+
+- Scale arena portraits with the available width and reserve space for VS, including winning-streak fire.
+- Give Game details equal top, left and bottom spacing.
+
 ## 3.1.1
 
 - Add a silent, scalable looping fire treatment around portrait images for players with three or more consecutive Cup-game wins, shared across arena, standings and profiles.
