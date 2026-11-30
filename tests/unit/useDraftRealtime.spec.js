@@ -165,7 +165,9 @@ describe('useDraftRealtime', () => {
     expect(onDraftUpdate).toHaveBeenCalledTimes(1);
     expect(draftEventCount.value).toBe(1);
     draftSocketOnly.value = false;
-    await vi.advanceTimersByTimeAsync(5000);
+    __socketState.isConnected.value = false;
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(30000);
     expect(onRefresh).toHaveBeenCalledTimes(1);
     await mounted.unmount();
   });
