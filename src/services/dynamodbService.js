@@ -1,3 +1,7 @@
+import {
+  rememberStreakPlayers,
+  rememberStreakRecords,
+} from '@/utilities/playerStreak';
 // src/services/playersService.js
 import { apiRequest } from '@/services/apiClient';
 import {
@@ -23,7 +27,9 @@ export async function getAllPlayers(options = {}) {
     query: withSeasonQuery(options.season),
     retries: 1,
   });
-  return hydratePlayerTeams(players, options.season);
+  const hydrated = hydratePlayerTeams(players, options.season);
+  rememberStreakPlayers(options.season, hydrated);
+  return hydrated;
 }
 
 export async function getPlayerData(name, options = {}) {
@@ -47,7 +53,12 @@ export function getGameRecords(options = {}) {
     query: withSeasonQuery(options.season),
     bustCache: options.bustCache,
     retries: 1,
-  }).finally(() => pendingGameRecords.delete(key));
+  })
+    .then((records) => {
+      rememberStreakRecords(options.season, records);
+      return records;
+    })
+    .finally(() => pendingGameRecords.delete(key));
   pendingGameRecords.set(key, request);
   return request;
 }

@@ -195,7 +195,11 @@
               >
                 <td class="text-center">
                   <div class="flex justify-center items-center">
-                    <router-link :to="`/player/${summary.opponentName}`">
+                    <router-link
+                      class="fire-host"
+                      :to="`/player/${summary.opponentName}`"
+                    >
+                      <StreakFire :name="summary.opponentName" />
                       <img
                         v-if="summary.avatarSrc"
                         :src="summary.avatarSrc"
@@ -254,6 +258,7 @@
 </template>
 
 <script setup>
+import StreakFire from '@/components/arcade/StreakFire.vue';
 import { ref, watch, computed, unref } from 'vue';
 import { usePlayerSeasonData } from '@/composables/usePlayerSeasonData';
 import {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.1.1
+
+- Add a silent, scalable looping fire treatment around players with three or more consecutive Cup-game wins, shared across arena, standings and profile portraits.
+- Reuse existing season reads and confirmed game results without adding polling. Add streak scenarios to Test preview controls.
+
+
 ## 3.1.0
 
 ### Minor Changes

@@ -2,12 +2,13 @@
   <section class="character-dossier" data-test="character-dossier">
     <button
       type="button"
-      class="dossier-card"
+      class="dossier-card fire-host"
       :style="{ '--character-color': character.color }"
       :aria-label="`${player.name} character dossier. ${emotion} portrait, ${index + 1} of 4. Show next expression.`"
       :aria-describedby="`dossier-details-${player.name}`"
       @click="index = (index + 1) % emotions.length"
     >
+      <StreakFire :name="player.name" />
       <span class="dossier-portrait-column">
         <span class="dossier-portrait">
           <ExpressivePortrait :name="player.name" :emotion="emotion" />
@@ -62,6 +63,7 @@
   </section>
 </template>
 <script setup>
+import StreakFire from '@/components/arcade/StreakFire.vue';
 import { computed, ref, watch } from 'vue';
 import ExpressivePortrait from './ExpressivePortrait.vue';
 import { characters } from '@/utilities/arcadeAssets';

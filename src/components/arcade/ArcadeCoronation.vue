@@ -1,5 +1,9 @@
 <template>
-  <section class="stone-frame coronation" data-test="arcade-coronation">
+  <section
+    class="stone-frame coronation fire-host"
+    data-test="arcade-coronation"
+  >
+    <StreakFire :name="player.name" />
     <p class="eyebrow">{{ season.replace('season', 'SEASON ') }} · COMPLETE</p>
     <img
       v-if="characters[player.name]"
@@ -19,6 +23,7 @@
   </section>
 </template>
 <script setup>
+import StreakFire from '@/components/arcade/StreakFire.vue';
 import { characters } from '@/utilities/arcadeAssets';
 defineProps({
   player: { type: Object, required: true },

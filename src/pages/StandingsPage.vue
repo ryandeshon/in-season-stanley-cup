@@ -28,7 +28,8 @@
               class="py-2"
             >
               <td class="text-left font-bold align-middle">
-                <div class="standing-identity">
+                <div class="standing-identity fire-host">
+                  <StreakFire :name="standing.name" />
                   <router-link
                     class="standing-player"
                     :to="`/player/${standing.name}`"
@@ -118,6 +119,7 @@
 </template>
 
 <script setup>
+import StreakFire from '@/components/arcade/StreakFire.vue';
 import { ref, computed, watch, onMounted } from 'vue';
 import { seasonProgress } from '@/utilities/seasonProgress';
 import { useSeasonData } from '@/composables/useSeasonData';

@@ -13,6 +13,16 @@
         <select v-model="right" @change="owners">
           <option v-for="name in names" :key="name">{{ name }}</option>
         </select></label
+      ><label
+        >Left player streak<select
+          v-model="streakCount"
+          @change="send('streak', { count: Number(streakCount) })"
+        >
+          <option :value="0">No streak</option>
+          <option :value="2">2 wins · no fire</option>
+          <option :value="3">3 wins · fire</option>
+          <option :value="5">5 wins · fire</option>
+        </select></label
       ><button
         v-for="action in actions"
         :key="action[0]"
@@ -28,6 +38,7 @@
 import { ref, onMounted } from 'vue';
 import { previewBase } from '@/utilities/previewConfig';
 const names = ['Ryan', 'Cooper', 'Boz', 'Terry'];
+const streakCount = ref(0);
 const left = ref('Ryan'),
   right = ref('Cooper'),
   error = ref('');
@@ -50,7 +61,7 @@ async function send(action, extra = {}) {
     if (!response.ok) throw Error('Preview update failed');
     error.value = '';
     if (action === 'reset') sessionStorage.removeItem('arcade-finished-games');
-    if (action === 'reset' || action === 'owners') {
+    if (action === 'reset' || action === 'owners' || action === 'streak') {
       location.reload();
       return;
     }
@@ -64,6 +75,13 @@ onMounted(async () => {
     const response = await fetch(`${previewBase}/api/players`);
     if (!response.ok) throw Error('Preview owners unavailable');
     const players = await response.json();
+    const recordsResponse = await fetch(`${previewBase}/api/game-records`);
+    if (recordsResponse.ok) {
+      const records = await recordsResponse.json();
+      streakCount.value = [0, 2, 3, 5].includes(records.length)
+        ? records.length
+        : 0;
+    }
     left.value = players.find((p) => p.teams.includes('BOS'))?.name || 'Ryan';
     right.value =
       players.find((p) => p.teams.includes('TOR'))?.name || 'Cooper';
