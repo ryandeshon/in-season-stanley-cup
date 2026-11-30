@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.4
+
+- Wait for the matching Test preview worker before enabling the app, preventing old workers from rejecting new streak controls. Include response details in preview errors.
+
 ## 3.1.3
 
 - Anchor all fire animation frames to the same pixel grid to prevent sideways jitter at fractional mobile sizes.
