@@ -14,6 +14,7 @@
       <button
         v-for="option in scenarios"
         :key="option[0]"
+        :disabled="!ready"
         :aria-pressed="scenario === option[0]"
         @click="send('scenario', { scenario: option[0] })"
       >
@@ -23,17 +24,18 @@
     <div>
       <label
         >Left owner
-        <select v-model="left" @change="owners">
+        <select :disabled="!ready" v-model="left" @change="owners">
           <option v-for="name in names" :key="name">{{ name }}</option>
         </select></label
       ><label
         >Right owner
-        <select v-model="right" @change="owners">
+        <select :disabled="!ready" v-model="right" @change="owners">
           <option v-for="name in names" :key="name">{{ name }}</option>
         </select></label
       ><label
         >Left player streak<select
           v-model="streakCount"
+          :disabled="!ready"
           @change="send('streak', { count: Number(streakCount) })"
         >
           <option :value="0">No streak</option>
@@ -45,8 +47,9 @@
         v-for="action in actions"
         :key="action[0]"
         :disabled="
-          ['off-day', 'empty-schedule'].includes(scenario) &&
-          !['reset', 'live'].includes(action[0])
+          !ready ||
+          (['off-day', 'empty-schedule'].includes(scenario) &&
+            !['reset', 'live'].includes(action[0]))
         "
         @click="send(action[0])"
       >
@@ -61,6 +64,7 @@ import { ref, onMounted } from 'vue';
 import DraftTestControls from './DraftTestControls.vue';
 import { previewBase, testDraftEnabled } from '@/utilities/previewConfig';
 const scenario = ref('live');
+const ready = ref(false);
 const scenarios = [
   ['live', 'Live game'],
   ['pregame', 'Pregame'],
@@ -125,6 +129,8 @@ onMounted(async () => {
       players.find((p) => p.teams.includes('TOR'))?.name || 'Cooper';
   } catch (e) {
     error.value = e.message;
+  } finally {
+    ready.value = true;
   }
 });
 function owners() {
