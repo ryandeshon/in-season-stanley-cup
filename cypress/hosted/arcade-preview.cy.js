@@ -83,6 +83,31 @@ describe('Hosted arcade preview isolation', () => {
       'Boz'
     );
     cy.get('.fighter.right [data-test="streak-fire"]').should('not.exist');
+    [390, 768, 1280].forEach((width) => {
+      cy.viewport(width, 900);
+      cy.get('.arena-vs').should(($vs) => {
+        const vs = $vs[0].getBoundingClientRect();
+        const stage = $vs[0].closest('.fighters');
+        const left = stage
+          .querySelector('.fighter.left .streak-fire')
+          .getBoundingClientRect();
+        const right = stage
+          .querySelector('.fighter.right .portrait-button')
+          .getBoundingClientRect();
+        expect(left.right, `fire stays left of VS at ${width}px`).to.be.at.most(
+          vs.left
+        );
+        expect(
+          right.left,
+          `portrait stays right of VS at ${width}px`
+        ).to.be.at.least(vs.right);
+      });
+      cy.get('.arena-controls').should(($controls) => {
+        const style = getComputedStyle($controls[0]);
+        expect(style.paddingBottom).to.equal(style.paddingTop);
+        expect(style.paddingBottom).to.equal(style.paddingLeft);
+      });
+    });
     cy.viewport(390, 844);
     cy.get('.fighter.left [data-test="streak-fire"]').should('be.visible');
     cy.visit('/standings');
