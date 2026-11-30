@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.3
+
+- Anchor all fire animation frames to the same pixel grid to prevent sideways jitter at fractional mobile sizes.
+
 ## 3.1.2
 
 - Scale arena portraits with the available width and reserve space for VS, including winning-streak fire.
