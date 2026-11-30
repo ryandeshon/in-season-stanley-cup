@@ -42,23 +42,12 @@ const onFire = computed(
 }
 .streak-fire > .fire-strip {
   display: block;
-  width: 800%;
+  width: 100%;
   max-width: none;
   height: 100%;
   margin: 0;
   border: 0;
   object-fit: fill;
   image-rendering: pixelated;
-  animation: streak-fire-frames 0.8s steps(8) infinite;
-}
-@keyframes streak-fire-frames {
-  to {
-    transform: translateX(-100%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .streak-fire > .fire-strip {
-    animation: none;
-  }
 }
 </style>

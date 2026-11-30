@@ -18,8 +18,16 @@ for frame in range(8):
             if cy > 280: reach *= .7
             if distance > reach: continue
             heat = max(0, min(4, int((1-distance/reach)*5)))
-            paths[heat].append(f'M{x+frame*320} {y}h4v4h-4z')
-    frames += [f'<path fill="{color}" d="{"".join(path)}"/>' for color,path in zip(colors,paths)]
-svg='<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="320" viewBox="0 0 2560 320" shape-rendering="crispEdges">'+''.join(frames)+'</svg>'
+            paths[heat].append(f'M{x} {y}h4v4h-4z')
+    paths_svg = ''.join(f'<path fill="{color}" d="{"".join(path)}"/>' for color,path in zip(colors,paths))
+    frames.append(f'<g style="animation-delay:-{frame / 10}s">{paths_svg}</g>')
+# Keep every frame on the same coordinate grid. Translating a wide sprite at
+# fractional mobile sizes changes pixel rounding from one frame to the next.
+svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" '
+       'viewBox="0 0 320 320" shape-rendering="crispEdges">'
+       '<style>g{opacity:0;animation:fire .8s steps(1,end) infinite}'
+       '@keyframes fire{0%{opacity:1}12.5%,100%{opacity:0}}'
+       '@media(prefers-reduced-motion:reduce){g{animation:none}g:first-of-type{opacity:1}}'
+       '</style>' + ''.join(frames) + '</svg>')
 Path('src/assets/arcade/effects/streak-fire.svg').write_text(svg)
 print(len(svg), 'bytes')
