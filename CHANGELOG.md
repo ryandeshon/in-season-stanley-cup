@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.1.5
+
+### Patch Changes
+
+- e45179d: Scale arena portraits to preserve VS visibility and balance the Game details button spacing.
+- 1d382e7: Wait for the current release preview worker and expose useful preview error details.
+- 975eb53: Keep fire frames on a fixed coordinate grid to avoid mobile sprite rounding jitter.
+- 9c58776: Add silent looping fire around players with three or more consecutive Cup-game wins, with Test preview controls.
+
+  Verify preview owner and streak selections after their page reload completes.
+
+  Wait for preview state to load before enabling scenario controls.
+
+- 6a07520: Add an isolated Test draft with real WebSocket diagnostics and optional polling pause.
+- 78e7a21: Add persistent off-day, empty-schedule, and pregame scenarios to isolated Test preview controls.
+
 ## 3.1.4
 
 - Wait for the matching Test preview worker before enabling the app, preventing old workers from rejecting new streak controls. Include response details in preview errors.
@@ -17,7 +33,6 @@
 
 - Add a silent, scalable looping fire treatment around portrait images for players with three or more consecutive Cup-game wins, shared across arena, standings and profiles.
 - Reuse existing season reads and confirmed game results without adding polling. Add streak scenarios to Test preview controls.
-
 
 ## 3.1.0
 
